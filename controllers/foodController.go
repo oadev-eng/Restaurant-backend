@@ -50,13 +50,10 @@ func GetFoods() gin.HandlerFunc{
 					{Key:"_id", Value: 0},
 					{Key:"total_count", Value: 1},
 					{Key:"food_items", Value: bson.D{{Key: "$slice", Value: []interface{}{"$data", startIndex, recordPerPage}}}},
-				}
-			}
-		}
+				}}}
 
-		foodCollection.Aggregate(ctx, mongo.Pipeline{
-			matchStage, groupStage, projectStage
-		})
+		result, err := foodCollection.Aggregate(ctx, mongo.Pipeline{
+			matchStage, groupStage, projectStage})
 		defer cancel()
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "error occured while listing food items"})
@@ -142,7 +139,7 @@ func UpdateFood() gin.HandlerFunc{
 		var menu models.Menu
 		var food models.Food
 
-		foodId := c.Param("food_id")
+		foodID := c.Param("food_id")
 
 		if err := c.BindJSON(&food); err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -184,7 +181,7 @@ func UpdateFood() gin.HandlerFunc{
 			Upsert: &upsert,
 		}
 
-		foodCollection.UpdateOne(
+		result, err := foodCollection.UpdateOne(
 			ctx,
 			filter,
 			bson.D{
